@@ -1,0 +1,49 @@
+{% extends 'store/base.html' %}
+
+{% block content %}
+<h1>Your Shopping Cart</h1>
+
+<div class="card" style="margin-bottom: 2rem;">
+    {% if items %}
+        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.1); color: var(--text-muted);">
+                    <th style="padding: 1rem 0;">Product Info</th>
+                    <th>Unit Price</th>
+                    <th>Quantity</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                    <td style="padding: 1rem 0; font-weight: 600;">{{ item.product.name }}</td>
+                    <td style="color: #cbd5e1;">${{ item.product.price }}</td>
+                    <td>
+                        <div style="background: rgba(0,0,0,0.3); display: inline-block; padding: 0.25rem 0.75rem; border-radius: 4px;">
+                            {{ item.quantity }}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <div style="text-align: right; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.1);">
+            <h2 style="font-weight: 400;">Pre-Discount Total: <span style="font-weight: 800; color: #34d399; font-size: 2rem; margin-left: 0.5rem;">${{ total }}</span></h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">(Engine discounts will apply instantly during checkout)</p>
+            
+            <form method="post" action="{% url 'checkout' %}" style="margin-top: 2rem;">
+                {% csrf_token %}
+                <button type="submit" class="btn" style="font-size: 1.2rem; padding: 1rem 3rem; background: linear-gradient(135deg, #10b981, #059669);">
+                    💳 Complete Transaction
+                </button>
+            </form>
+        </div>
+    {% else %}
+        <div style="text-align: center; padding: 3rem 1rem;">
+            <p style="color: var(--text-muted); font-size: 1.2rem; margin-bottom: 2rem;">Your cart is entirely empty.</p>
+            <a href="{% url 'product_list' %}" class="btn btn-outline" style="text-decoration: none;">Browse the Catalog</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

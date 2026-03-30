@@ -1,0 +1,36 @@
+{% extends 'store/base.html' %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h1>Product Catalog</h1>
+    <form method="post" action="{% url 'toggle_failure' %}" style="display:inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn {% if failure_mode %}btn-danger{% else %}btn-outline{% endif %}">
+            ⚙️ Payment Failure Testing: {% if failure_mode %}ON{% else %}OFF{% endif %}
+        </button>
+    </form>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem;">
+    {% for product in products %}
+    <div class="card">
+        <h2 style="margin-top: 0; color: #818cf8;">{{ product.name }}</h2>
+        <p style="font-size: 1.75rem; font-weight: 800; margin: 0.5rem 0;">${{ product.price }}</p>
+        <p style="color: var(--text-muted);">Stock Available: <strong style="color: white">{{ product.stock }}</strong></p>
+        
+        <form method="post" action="{% url 'add_to_cart' product.id %}" style="display: flex; gap: 0.5rem; margin-top: 1.5rem;">
+            {% csrf_token %}
+            <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" class="form-control" style="width: 80px;" {% if product.stock < 1 %}disabled{% endif %}>
+            <button type="submit" class="btn" style="flex: 1;" {% if product.stock < 1 %}disabled{% endif %}>
+                {% if product.stock < 1 %}Out of Stock{% else %}Add to Cart{% endif %}
+            </button>
+        </form>
+    </div>
+    {% empty %}
+    <div class="card" style="grid-column: 1 / -1; text-align: center;">
+        <h3 style="color: var(--text-muted);">No products found in the database.</h3>
+        <p>Make sure you have seeded the database by running the simulator script at least once in your terminal!</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
